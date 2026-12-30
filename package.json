@@ -1,0 +1,15 @@
+{
+  "name": "ytdl-webgui",
+  "version": "1.0.0",
+  "description": "Minimal mobile-friendly web UI for managing ytdl-sub channel subscriptions",
+  "license": "MIT",
+  "private": true,
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "js-yaml": "^4.1.0"
+  }
+}

@@ -1,0 +1,90 @@
+# ytdl-webgui
+
+A tiny, mobile-friendly web UI for one job: adding or removing channel/video
+subscriptions in a [ytdl-sub](https://github.com/jmbannon/ytdl-sub)
+`subscriptions.yaml` file. If you run ytdl-sub headlessly to pull YouTube
+channels into a Jellyfin (or similar) library, you've probably found
+yourself opening a full code editor (e.g. code-server) on your phone just to
+add one line to a YAML list. This replaces that editor with a one-screen
+form: a name, a URL, a group, and a list of what's already there with a
+remove button next to each entry. Nothing else.
+
+## Configuration
+
+All configuration is via environment variables:
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `SUBSCRIPTIONS_PATH` | `/config/subscriptions.yaml` | Path to the ytdl-sub subscriptions file to read/write. |
+| `PRESET_NAME` | `Jellyfin TV Show by Date` | The top-level preset key in the YAML file under which groups live. |
+| `GROUP_MODIFIER` | `Only Recent` | The `| Modifier` suffix appended when this app creates a brand-new group. |
+| `PORT` | `3000` | Port the web server listens on. |
+
+## Running it
+
+With Docker Compose, alongside your existing ytdl-sub container:
+
+```bash
+cp docker-compose.example.yml docker-compose.yml
+# edit the volume path in docker-compose.yml to point at the same
+# config directory your ytdl-sub container uses
+docker compose up -d --build
+```
+
+Point the volume mount at the exact same host directory (or named volume)
+that your ytdl-sub container mounts as its own `/config` — both containers
+need to see the same `subscriptions.yaml`. This app only edits that file;
+ytdl-sub itself (running separately, on its own schedule) is what actually
+downloads anything.
+
+Without Docker, it's just a small Node app:
+
+```bash
+npm install
+SUBSCRIPTIONS_PATH=/path/to/subscriptions.yaml node server.js
+```
+
+## No authentication - read this
+
+This app has **no login, no accounts, no auth of any kind**. Anyone who can
+reach it on the network can add or delete entries. That's a deliberate
+choice to keep it simple, on the assumption it only ever runs on a private
+LAN. Do not expose it to the public internet. Put it behind your own
+network boundary (local-only network, VPN such as Tailscale/WireGuard, or a
+reverse proxy that adds its own auth) if you need remote access.
+
+## The YAML file
+
+ytdl-sub subscription files look roughly like this (names/URLs below are
+placeholders, not real channels):
+
+```yaml
+__preset__:
+  overrides:
+    tv_show_directory: "/tv_shows"
+    only_recent_date_range: "2months"
+    only_recent_max_files: 1
+
+Jellyfin TV Show by Date:
+  = Cooking | Only Recent:
+    "Example Channel": "https://www.youtube.com/@example"
+    "Another Example": "https://www.youtube.com/watch?v=example123"
+
+  = Woodworking | Only Recent:
+    "Some Workshop": "https://www.youtube.com/@someworkshop"
+```
+
+- `__preset__` holds global overrides and is left untouched by this app.
+- The other top-level key (configurable via `PRESET_NAME`) contains the
+  "genre groups". Each group's key starts with `= `, followed by a display
+  name, followed by zero or more `| Modifier` suffixes (in practice,
+  always `| Only Recent` today). New groups created through this UI always
+  get the `GROUP_MODIFIER` suffix appended.
+- Under each group, each key is an entry's display name and the value is
+  its URL — either a specific video URL or a channel URL both work
+  identically as far as ytdl-sub and this app are concerned.
+
+This app only ever reads/writes single-URL-per-name entries. ytdl-sub's
+format technically also allows a list of URLs as a value; if present, this
+app will display it (joined into one string) but treats it as read-only —
+editing through the form always writes back a single URL.

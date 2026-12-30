@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Subscriptions</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="app-header">
+    <h1>Subscriptions</h1>
+  </header>
+
+  <main>
+    <section id="status" class="status" role="status" aria-live="polite"></section>
+
+    <section id="groups" class="groups">
+      <p class="loading">Loading…</p>
+    </section>
+
+    <section class="add-card">
+      <h2>Add channel or video</h2>
+      <form id="add-form">
+        <label for="input-name">Name</label>
+        <input id="input-name" name="name" type="text" placeholder="e.g. Example Channel" autocomplete="off" required />
+
+        <label for="input-url">Channel or video URL</label>
+        <input id="input-url" name="url" type="url" placeholder="https://www.youtube.com/@example" autocomplete="off" required />
+
+        <label for="input-group">Group</label>
+        <select id="input-group" name="group">
+          <option value="__new__">+ New group…</option>
+        </select>
+
+        <input id="input-new-group" name="newGroup" type="text" placeholder="New group name" autocomplete="off" />
+
+        <button type="submit" id="submit-btn">Add</button>
+      </form>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

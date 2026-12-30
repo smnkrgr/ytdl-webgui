@@ -1,0 +1,23 @@
+# Example compose file. Copy to docker-compose.yml and adjust the volume
+# path below before using.
+#
+# This service is meant to run alongside your existing headless ytdl-sub
+# container, pointed at the SAME config directory/volume that ytdl-sub
+# itself reads subscriptions.yaml from. This app only edits that one file;
+# ytdl-sub (on its own schedule, in its own container) is what actually
+# downloads videos based on it.
+services:
+  ytdl-webgui:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: "3000"
+      SUBSCRIPTIONS_PATH: "/config/subscriptions.yaml"
+      PRESET_NAME: "Jellyfin TV Show by Date"
+      GROUP_MODIFIER: "Only Recent"
+    volumes:
+      # Replace with the same host path (or named volume) your ytdl-sub
+      # container uses for its /config directory.
+      - /path/to/your/ytdl-sub/config:/config
