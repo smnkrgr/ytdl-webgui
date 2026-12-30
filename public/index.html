@@ -18,17 +18,21 @@
       <h2>Add channel or video</h2>
 
       <div class="mode-toggle" role="group" aria-label="Add mode">
-        <button type="button" class="mode-btn active" id="mode-channel-btn" data-mode="channel" aria-pressed="true">Channel</button>
-        <button type="button" class="mode-btn" id="mode-video-btn" data-mode="video" aria-pressed="false">Video</button>
+        <button type="button" class="mode-btn active" id="mode-video-btn" data-mode="video" aria-pressed="true">Video</button>
+        <button type="button" class="mode-btn" id="mode-channel-btn" data-mode="channel" aria-pressed="false">Channel</button>
       </div>
 
       <form id="add-form">
-        <div id="channel-fields" class="mode-fields">
+        <div id="video-fields" class="mode-fields">
+          <label for="input-video-url">Video URL</label>
+          <input id="input-video-url" name="videoUrl" type="url" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off" />
+          <p class="hint" id="video-group-hint"></p>
+        </div>
+
+        <div id="channel-fields" class="mode-fields hidden">
           <label for="input-url">Channel URL</label>
           <input id="input-url" name="url" type="url" placeholder="https://www.youtube.com/@example" autocomplete="off" />
-
-          <label for="input-name">Name</label>
-          <input id="input-name" name="name" type="text" placeholder="e.g. My Favorite Channel" autocomplete="off" />
+          <p class="hint">The channel's name is looked up automatically — no need to type it.</p>
 
           <label for="input-group">Group</label>
           <select id="input-group" name="group">
@@ -36,12 +40,6 @@
           </select>
 
           <input id="input-new-group" name="newGroup" type="text" placeholder="New group name" autocomplete="off" />
-        </div>
-
-        <div id="video-fields" class="mode-fields hidden">
-          <label for="input-video-url">Video URL</label>
-          <input id="input-video-url" name="videoUrl" type="url" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off" />
-          <p class="hint" id="video-group-hint"></p>
         </div>
 
         <button type="submit" id="submit-btn">Add</button>

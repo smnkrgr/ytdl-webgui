@@ -6,13 +6,15 @@ subscriptions in a [ytdl-sub](https://github.com/jmbannon/ytdl-sub)
 channels into a Jellyfin (or similar) library, you've probably found
 yourself opening a full code editor (e.g. code-server) on your phone just to
 add one line to a YAML list. This replaces that editor with two screens:
-an add page (a mode toggle for "Channel" vs "Video", a URL, and - for
-channels - a name and group) and a manage page listing what's already there
-with a remove button next to each entry. Nothing else.
+an add page (a mode toggle for "Video" vs "Channel" - video is the default -
+a URL, and - for channels - a group) and a manage page listing what's
+already there with a remove button next to each entry. Nothing else.
 
-Adding a channel auto-detects the channel's name from its URL (editable,
-and non-fatal if it can't). Adding a single video is deliberately just one
-input - paste the video URL, submit, done - its title is resolved
+Neither mode ever asks you to type a name - it's resolved from the URL
+automatically at submit time in both cases (falling back to the raw URL
+if resolution fails, rather than blocking the add). Adding a single video is
+deliberately just one input - paste the video URL, submit, done - its title
+is resolved
 automatically and it's filed into a fixed "Single Videos" group.
 
 ## Configuration

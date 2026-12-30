@@ -11,7 +11,6 @@
   const channelFields = document.getElementById('channel-fields');
   const videoFields = document.getElementById('video-fields');
 
-  const nameInput = document.getElementById('input-name');
   const urlInput = document.getElementById('input-url');
   const groupSelect = document.getElementById('input-group');
   const newGroupInput = document.getElementById('input-new-group');
@@ -20,12 +19,9 @@
   const videoGroupHint = document.getElementById('video-group-hint');
 
   const NEW_GROUP_VALUE = '__new__';
-  const RESOLVE_DEBOUNCE_MS = 600;
 
-  let mode = 'channel'; // 'channel' | 'video'
+  let mode = 'video'; // 'video' | 'channel' - video is the default/first mode
   let singleVideoGroupName = 'Single Videos'; // overwritten by /api/config on load
-  let lastAutoFilledName = ''; // tracks the last name *we* filled in, so we don't clobber a user edit
-  let resolveTimer = null;
 
   // ---- mode toggle ----------------------------------------------------
 
@@ -86,42 +82,6 @@
     }
   }
 
-  // ---- name auto-fill from URL (channel mode) --------------------------
-
-  nameInput.addEventListener('input', () => {
-    // Any keystroke the user themselves makes here stops future resolves
-    // from overwriting it (see applyResolvedName below).
-    if (nameInput.value !== lastAutoFilledName) {
-      lastAutoFilledName = '__user_edited__';
-    }
-  });
-
-  function applyResolvedName(name) {
-    if (!name) return; // resolution failing is not an error - just leave the field alone
-    const userHasntTypedSomethingElse = nameInput.value === '' || nameInput.value === lastAutoFilledName;
-    if (userHasntTypedSomethingElse) {
-      nameInput.value = name;
-      lastAutoFilledName = name;
-    }
-  }
-
-  async function resolveChannelName() {
-    const url = urlInput.value.trim();
-    if (!url) return;
-    const name = await resolveUrl(url, 'channel');
-    applyResolvedName(name);
-  }
-
-  urlInput.addEventListener('input', () => {
-    if (resolveTimer) clearTimeout(resolveTimer);
-    resolveTimer = setTimeout(resolveChannelName, RESOLVE_DEBOUNCE_MS);
-  });
-
-  urlInput.addEventListener('blur', () => {
-    if (resolveTimer) clearTimeout(resolveTimer);
-    resolveChannelName();
-  });
-
   // ---- video mode hint ---------------------------------------------------
 
   function renderVideoGroupHint() {
@@ -136,18 +96,23 @@
   }
 
   async function submitChannel() {
-    const name = nameInput.value.trim();
     const url = urlInput.value.trim();
     const group = groupSelect.value === NEW_GROUP_VALUE ? newGroupInput.value.trim() : groupSelect.value;
 
     if (!url || !group) {
-      setStatus('Please fill in the URL and group (name is optional - a blank name will be filled in once resolved, or you can type your own).', 'error');
+      setStatus('Please fill in the channel URL and group.', 'error');
       return;
     }
-    if (!name) {
-      setStatus('Please enter a name, or give the URL field a moment to auto-detect one.', 'error');
-      return;
-    }
+
+    setBusy(true, 'Looking up name…');
+    setStatus('');
+
+    // The channel's name is always resolved server-side at submit time -
+    // same pattern as video mode, no separate while-typing auto-fill to
+    // keep in sync. Falls back to the URL itself if resolution fails,
+    // rather than blocking the add.
+    const resolvedName = await resolveUrl(url, 'channel');
+    const name = resolvedName || url;
 
     setBusy(true, 'Adding…');
     try {
@@ -156,10 +121,8 @@
       groupSelect.value = group;
       toggleNewGroupInput();
 
-      nameInput.value = '';
       urlInput.value = '';
       newGroupInput.value = '';
-      lastAutoFilledName = '';
       urlInput.focus();
       setStatus(`Added "${name}".`, 'success');
     } catch (err) {
