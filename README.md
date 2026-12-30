@@ -48,6 +48,22 @@ need to see the same `subscriptions.yaml`. This app only edits that file;
 ytdl-sub itself (running separately, on its own schedule) is what actually
 downloads anything.
 
+### Triggering a download right after adding something
+
+Every successful add also touches a `.trigger-download` marker file next to
+`subscriptions.yaml`. This app never talks to Docker or runs anything itself
+— it's purely a marker on a file it already has write access to. To actually
+act on it, add a frequent, cheap watcher to your **ytdl-sub** container (not
+this app) that checks for the marker every couple of minutes and only runs a
+real `ytdl-sub sub` pass when it's present — see
+[`examples/ytdl-sub-watcher-init.sh`](examples/ytdl-sub-watcher-init.sh),
+meant to be mounted into your ytdl-sub container at
+`/custom-cont-init.d/watcher-init.sh` (that hook runs once per container
+start, after the image's own cron setup, so a manually-appended crontab line
+doesn't get silently wiped out by the next restart/update). Without this,
+everything still works — new entries just wait for ytdl-sub's normal
+schedule instead of being picked up within a couple of minutes.
+
 Without Docker, it's just a small Node app:
 
 ```bash

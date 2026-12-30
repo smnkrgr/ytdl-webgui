@@ -124,7 +124,7 @@
       urlInput.value = '';
       newGroupInput.value = '';
       urlInput.focus();
-      setStatus(`Added "${name}".`, 'success');
+      setStatus(`Added "${name}". Download will start within a couple of minutes.`, 'success');
     } catch (err) {
       setStatus(err.message, 'error');
     } finally {
@@ -154,7 +154,7 @@
       populateGroupSelect(data.groups || []);
       videoUrlInput.value = '';
       videoUrlInput.focus();
-      setStatus(`Added "${name}" to "${singleVideoGroupName}".`, 'success');
+      setStatus(`Added "${name}" to "${singleVideoGroupName}". Download will start within a couple of minutes.`, 'success');
     } catch (err) {
       setStatus(err.message, 'error');
     } finally {

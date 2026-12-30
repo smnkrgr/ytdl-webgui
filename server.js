@@ -1,5 +1,6 @@
 'use strict';
 
+const fs = require('fs');
 const path = require('path');
 const express = require('express');
 const {
@@ -17,6 +18,24 @@ const PRESET_NAME = process.env.PRESET_NAME || 'Jellyfin TV Show by Date';
 const GROUP_MODIFIER = process.env.GROUP_MODIFIER || 'Only Recent';
 const SINGLE_VIDEO_GROUP_NAME = process.env.SINGLE_VIDEO_GROUP_NAME || 'Single Videos';
 const RESOLVE_TIMEOUT_MS = 5000;
+
+// Dropped next to subscriptions.yaml whenever a new entry is added. A watcher
+// cron job inside the ytdl-sub container (added via its custom-cont-init.d
+// hook, not by this app) polls for this file every couple of minutes and
+// runs a real download pass only when it's present - this app never talks to
+// Docker or triggers anything itself, it just leaves a marker on the shared
+// config volume it already has write access to.
+const TRIGGER_FILE_PATH = path.join(path.dirname(SUBSCRIPTIONS_PATH), '.trigger-download');
+
+/** Best-effort - failing to drop the trigger file should never fail the add itself. */
+function requestDownloadRun() {
+  try {
+    fs.writeFileSync(TRIGGER_FILE_PATH, '');
+  } catch {
+    // Not fatal: the entry was already saved, and the daily schedule will
+    // still pick it up even if this marker couldn't be written.
+  }
+}
 
 const app = express();
 app.use(express.json());
@@ -167,6 +186,7 @@ app.post('/api/entries', (req, res) => {
     const data = readSubscriptions(SUBSCRIPTIONS_PATH);
     addEntry(data, PRESET_NAME, GROUP_MODIFIER, { group, name, url }, addOptions);
     writeSubscriptionsAtomic(SUBSCRIPTIONS_PATH, data);
+    requestDownloadRun();
     res.json({ groups: getGroups(data, PRESET_NAME) });
   } catch (err) {
     res.status(500).json({ error: `Could not save subscriptions file: ${err.message}` });
