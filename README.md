@@ -1,5 +1,7 @@
 # ytdl-webgui
 
+![Add page screenshot](docs/screenshot.png)
+
 A tiny, mobile-friendly web UI for one job: adding or removing channel/video
 subscriptions in a [ytdl-sub](https://github.com/jmbannon/ytdl-sub)
 `subscriptions.yaml` file. If you run ytdl-sub headlessly to pull YouTube
