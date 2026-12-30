@@ -17,6 +17,7 @@ services:
       SUBSCRIPTIONS_PATH: "/config/subscriptions.yaml"
       PRESET_NAME: "Jellyfin TV Show by Date"
       GROUP_MODIFIER: "Only Recent"
+      SINGLE_VIDEO_GROUP_NAME: "Single Videos"
     volumes:
       # Replace with the same host path (or named volume) your ytdl-sub
       # container uses for its /config directory.

@@ -5,9 +5,15 @@ subscriptions in a [ytdl-sub](https://github.com/jmbannon/ytdl-sub)
 `subscriptions.yaml` file. If you run ytdl-sub headlessly to pull YouTube
 channels into a Jellyfin (or similar) library, you've probably found
 yourself opening a full code editor (e.g. code-server) on your phone just to
-add one line to a YAML list. This replaces that editor with a one-screen
-form: a name, a URL, a group, and a list of what's already there with a
-remove button next to each entry. Nothing else.
+add one line to a YAML list. This replaces that editor with two screens:
+an add page (a mode toggle for "Channel" vs "Video", a URL, and - for
+channels - a name and group) and a manage page listing what's already there
+with a remove button next to each entry. Nothing else.
+
+Adding a channel auto-detects the channel's name from its URL (editable,
+and non-fatal if it can't). Adding a single video is deliberately just one
+input - paste the video URL, submit, done - its title is resolved
+automatically and it's filed into a fixed "Single Videos" group.
 
 ## Configuration
 
@@ -18,6 +24,7 @@ All configuration is via environment variables:
 | `SUBSCRIPTIONS_PATH` | `/config/subscriptions.yaml` | Path to the ytdl-sub subscriptions file to read/write. |
 | `PRESET_NAME` | `Jellyfin TV Show by Date` | The top-level preset key in the YAML file under which groups live. |
 | `GROUP_MODIFIER` | `Only Recent` | The `| Modifier` suffix appended when this app creates a brand-new group. |
+| `SINGLE_VIDEO_GROUP_NAME` | `Single Videos` | Display name of the fixed group that video-mode adds go into. Never gets the `GROUP_MODIFIER` suffix, even when first created - a recency filter is meaningless for a single hand-picked video. |
 | `PORT` | `3000` | Port the web server listens on. |
 
 ## Running it
@@ -78,8 +85,10 @@ Jellyfin TV Show by Date:
 - The other top-level key (configurable via `PRESET_NAME`) contains the
   "genre groups". Each group's key starts with `= `, followed by a display
   name, followed by zero or more `| Modifier` suffixes (in practice,
-  always `| Only Recent` today). New groups created through this UI always
-  get the `GROUP_MODIFIER` suffix appended.
+  always `| Only Recent` today). New groups created through this UI get the
+  `GROUP_MODIFIER` suffix appended, *except* the fixed `SINGLE_VIDEO_GROUP_NAME`
+  group used by video-mode adds, which is created with no modifier suffix
+  at all.
 - Under each group, each key is an entry's display name and the value is
   its URL — either a specific video URL or a channel URL both work
   identically as far as ytdl-sub and this app are concerned.

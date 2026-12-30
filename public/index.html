@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Subscriptions</title>
+<title>Add - Subscriptions</title>
 <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -14,31 +14,46 @@
   <main>
     <section id="status" class="status" role="status" aria-live="polite"></section>
 
-    <section id="groups" class="groups">
-      <p class="loading">Loading…</p>
-    </section>
-
     <section class="add-card">
       <h2>Add channel or video</h2>
+
+      <div class="mode-toggle" role="group" aria-label="Add mode">
+        <button type="button" class="mode-btn active" id="mode-channel-btn" data-mode="channel" aria-pressed="true">Channel</button>
+        <button type="button" class="mode-btn" id="mode-video-btn" data-mode="video" aria-pressed="false">Video</button>
+      </div>
+
       <form id="add-form">
-        <label for="input-name">Name</label>
-        <input id="input-name" name="name" type="text" placeholder="e.g. Example Channel" autocomplete="off" required />
+        <div id="channel-fields" class="mode-fields">
+          <label for="input-url">Channel URL</label>
+          <input id="input-url" name="url" type="url" placeholder="https://www.youtube.com/@example" autocomplete="off" />
 
-        <label for="input-url">Channel or video URL</label>
-        <input id="input-url" name="url" type="url" placeholder="https://www.youtube.com/@example" autocomplete="off" required />
+          <label for="input-name">Name</label>
+          <input id="input-name" name="name" type="text" placeholder="e.g. My Favorite Channel" autocomplete="off" />
 
-        <label for="input-group">Group</label>
-        <select id="input-group" name="group">
-          <option value="__new__">+ New group…</option>
-        </select>
+          <label for="input-group">Group</label>
+          <select id="input-group" name="group">
+            <option value="__new__">+ New group…</option>
+          </select>
 
-        <input id="input-new-group" name="newGroup" type="text" placeholder="New group name" autocomplete="off" />
+          <input id="input-new-group" name="newGroup" type="text" placeholder="New group name" autocomplete="off" />
+        </div>
+
+        <div id="video-fields" class="mode-fields hidden">
+          <label for="input-video-url">Video URL</label>
+          <input id="input-video-url" name="videoUrl" type="url" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off" />
+          <p class="hint" id="video-group-hint"></p>
+        </div>
 
         <button type="submit" id="submit-btn">Add</button>
       </form>
     </section>
+
+    <nav class="page-nav">
+      <a href="manage.html">Manage existing subscriptions →</a>
+    </nav>
   </main>
 
-  <script src="app.js"></script>
+  <script src="api.js"></script>
+  <script src="add.js"></script>
 </body>
 </html>

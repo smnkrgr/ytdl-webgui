@@ -1,27 +1,55 @@
+/*
+ * Gruvbox theme (https://github.com/morhetz/gruvbox).
+ *
+ * Dark mode uses Gruvbox's "bright" neutral-color variants (they read well
+ * against the dark bg0/bg1 backgrounds). Light mode uses Gruvbox's
+ * "neutral" (darker) variants against the light bg0/bg1 backgrounds - the
+ * same convention Gruvbox itself uses for its light colorscheme.
+ */
+
 :root {
-  --bg: #f5f5f7;
-  --card-bg: #ffffff;
-  --text: #1c1c1e;
-  --muted: #6e6e73;
-  --border: #e2e2e6;
-  --accent: #0a7cff;
-  --accent-text: #ffffff;
-  --danger: #d1393a;
-  --danger-text: #ffffff;
+  /* bg0, bg1, bg2, fg1, fg4 (Gruvbox light) */
+  --bg: #fbf1c7;
+  --card-bg: #ebdbb2;
+  --text: #3c3836;
+  --muted: #7c6f64;
+  --border: #d5c4a1;
+
+  /* Gruvbox neutral (darker) accents, for light backgrounds */
+  --green: #98971a;
+  --red: #cc241d;
+  --yellow: #d79921;
+  --blue: #458588;
+
+  --accent: var(--green);
+  --accent-text: #fbf1c7;
+  --danger: var(--red);
+  --danger-text: #fbf1c7;
+  --link: var(--blue);
+
   --radius: 12px;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #121214;
-    --card-bg: #1d1d20;
-    --text: #f2f2f4;
-    --muted: #9a9aa0;
-    --border: #2d2d31;
-    --accent: #3b9eff;
-    --accent-text: #0b0b0c;
-    --danger: #e35657;
-    --danger-text: #0b0b0c;
+    /* bg0, bg1, bg2, fg1, fg4 (Gruvbox dark) */
+    --bg: #282828;
+    --card-bg: #3c3836;
+    --text: #ebdbb2;
+    --muted: #a89984;
+    --border: #504945;
+
+    /* Gruvbox bright accents, for dark backgrounds */
+    --green: #b8bb26;
+    --red: #fb4934;
+    --yellow: #fabd2f;
+    --blue: #83a598;
+
+    --accent: var(--green);
+    --accent-text: #282828;
+    --danger: var(--red);
+    --danger-text: #282828;
+    --link: var(--blue);
   }
 }
 
@@ -38,7 +66,7 @@ body {
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-family: 'GeistMono Nerd Font', 'Geist Mono', ui-monospace, monospace;
   line-height: 1.4;
   padding-bottom: 2rem;
 }
@@ -138,6 +166,7 @@ main {
   padding: 0.5rem 0.9rem;
   font-size: 0.9rem;
   min-height: 44px;
+  font-family: inherit;
   cursor: pointer;
 }
 
@@ -159,6 +188,48 @@ main {
   font-weight: 600;
 }
 
+/* Mode toggle: a two-option segmented control ("Channel" / "Video"). */
+.mode-toggle {
+  display: flex;
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 1rem;
+}
+
+.mode-btn {
+  flex: 1;
+  background: var(--bg);
+  color: var(--text);
+  border: none;
+  padding: 0.7rem 0.5rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  font-family: inherit;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.mode-btn + .mode-btn {
+  border-left: 1px solid var(--border);
+}
+
+.mode-btn.active {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.mode-fields.hidden {
+  display: none;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin: 0.5rem 0 0;
+}
+
 form {
   display: flex;
   flex-direction: column;
@@ -174,6 +245,7 @@ label {
 input,
 select {
   font-size: 1rem;
+  font-family: inherit;
   padding: 0.65rem 0.75rem;
   min-height: 44px;
   border: 1px solid var(--border);
@@ -206,6 +278,7 @@ button[type='submit'] {
   padding: 0.8rem;
   font-size: 1.05rem;
   font-weight: 600;
+  font-family: inherit;
   min-height: 48px;
   cursor: pointer;
 }
@@ -217,4 +290,20 @@ button[type='submit']:active {
 button:disabled {
   opacity: 0.5;
   cursor: default;
+}
+
+.page-nav {
+  margin-top: 1.5rem;
+  text-align: center;
+}
+
+.page-nav a {
+  color: var(--link);
+  font-size: 0.95rem;
+  text-decoration: none;
+}
+
+.page-nav a:hover,
+.page-nav a:focus {
+  text-decoration: underline;
 }
